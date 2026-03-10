@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minicurso — Educação & Neurociência</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0f14;
+    --surface: #131820;
+    --surface2: #1a2230;
+    --accent: #e8c97e;
+    --accent2: #6ab4f5;
+    --text: #f0ece4;
+    --muted: #7a8494;
+    --border: rgba(255,255,255,0.07);
+    --mod1: #e8c97e;
+    --mod2: #6ab4f5;
+    --radius: 14px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── BG texture ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 10%, rgba(232,201,126,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(106,180,245,0.07) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(11,15,20,0.88);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--accent);
+  }
+
+  .logo span { color: var(--text); }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .progress-bar-outer {
+    width: 140px;
+    height: 4px;
+    background: var(--surface2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    min-height: calc(100vh - 64px);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 2rem 0;
+    overflow-y: auto;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+  }
+
+  .sidebar-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 1.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .module {
+    margin-bottom: 0.25rem;
+  }
+
+  .module-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.85rem 1.75rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    user-select: none;
+  }
+
+  .module-header:hover { background: rgba(255,255,255,0.03); }
+
+  .module-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .module-1 .module-dot { background: var(--mod1); }
+  .module-2 .module-dot { background: var(--mod2); }
+
+  .module-label {
+    flex: 1;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .module-1 .module-label { color: rgba(232,201,126,0.7); }
+  .module-2 .module-label { color: rgba(106,180,245,0.7); }
+
+  .module-chevron {
+    color: var(--muted);
+    font-size: 0.7rem;
+    transition: transform 0.3s;
+  }
+
+  .module.open .module-chevron { transform: rotate(90deg); }
+
+  .module-lessons {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.25rem 0 0.5rem;
+  }
+
+  .module.open .module-lessons { display: flex; }
+
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0.75rem 1.75rem 0.75rem 2.5rem;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .lesson-item:hover {
+    background: rgba(255,255,255,0.04);
+  }
+
+  .lesson-item.active {
+    background: rgba(255,255,255,0.05);
+  }
+
+  .module-1 .lesson-item.active { border-left-color: var(--mod1); }
+  .module-2 .lesson-item.active { border-left-color: var(--mod2); }
+
+  .lesson-icon {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+  }
+
+  .module-1 .lesson-icon {
+    background: rgba(232,201,126,0.12);
+    color: var(--mod1);
+  }
+
+  .module-2 .lesson-icon {
+    background: rgba(106,180,245,0.12);
+    color: var(--mod2);
+  }
+
+  .lesson-item.done .lesson-icon {
+    background: rgba(100,200,120,0.15);
+    color: #6dc87a;
+  }
+
+  .lesson-info { flex: 1; }
+
+  .lesson-name {
+    font-size: 0.85rem;
+    font-weight: 400;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .lesson-item.done .lesson-name { color: var(--muted); }
+
+  .lesson-meta {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    padding: 2.5rem 3rem;
+    max-width: 900px;
+  }
+
+  /* ── MODULE BADGE ── */
+  .module-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .badge-1 {
+    background: rgba(232,201,126,0.12);
+    color: var(--mod1);
+    border: 1px solid rgba(232,201,126,0.2);
+  }
+
+  .badge-2 {
+    background: rgba(106,180,245,0.12);
+    color: var(--mod2);
+    border: 1px solid rgba(106,180,245,0.2);
+  }
+
+  .lesson-title-main {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    color: var(--text);
+  }
+
+  .lesson-description {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    margin-bottom: 2rem;
+    max-width: 620px;
+  }
+
+  /* ── VIDEO ── */
+  .video-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--surface2);
+    margin-bottom: 2rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .video-container iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+  }
+
+  /* ── ACTIONS ── */
+  .lesson-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0.7rem 1.4rem;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0b0f14;
+  }
+
+  .btn-primary:hover {
+    background: #f0d48a;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(232,201,126,0.25);
+  }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .btn-done {
+    background: rgba(109,200,122,0.15);
+    color: #6dc87a;
+    border: 1px solid rgba(109,200,122,0.25);
+  }
+
+  /* ── INFO CARDS ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .info-card-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+  }
+
+  .info-card-value {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  /* ── NOTES ── */
+  .notes-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .notes-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .notes-textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.85rem 1rem;
+    resize: vertical;
+    min-height: 100px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  .notes-textarea:focus {
+    border-color: rgba(255,255,255,0.2);
+  }
+
+  .notes-textarea::placeholder { color: var(--muted); }
+
+  /* ── NAV BOTTOM ── */
+  .nav-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  /* ── WELCOME SCREEN ── */
+  .welcome-screen {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 60vh;
+  }
+
+  .welcome-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .welcome-heading {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 1.25rem;
+    max-width: 540px;
+  }
+
+  .welcome-heading em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .welcome-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 2.5rem;
+  }
+
+  .welcome-modules {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+    flex-wrap: wrap;
+  }
+
+  .welcome-module-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 0.45rem 1rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  .chip-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+  }
+
+  .hidden { display: none !important; }
+
+  /* ── COMPLETE BANNER ── */
+  .complete-banner {
+    background: linear-gradient(135deg, rgba(109,200,122,0.1), rgba(109,200,122,0.05));
+    border: 1px solid rgba(109,200,122,0.2);
+    border-radius: var(--radius);
+    padding: 1.5rem 2rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .complete-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .complete-text h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 0.25rem;
+    color: #6dc87a;
+  }
+
+  .complete-text p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar {
+      position: static;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .main { padding: 1.5rem; }
+    header { padding: 0 1.25rem; }
+    .progress-wrap { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Aprender<span>.</span></div>
+  <div class="progress-wrap">
+    <span id="progress-text">0 de 2 aulas</span>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="progress-bar" style="width:0%"></div>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <p class="sidebar-title">Conteúdo do Curso</p>
+
+    <!-- Module 1 -->
+    <div class="module module-1 open" id="mod-1">
+      <div class="module-header" onclick="toggleModule('mod-1')">
+        <span class="module-dot"></span>
+        <span class="module-label">Módulo 1 — Educação</span>
+        <span class="module-chevron">▶</span>
+      </div>
+      <div class="module-lessons">
+        <div class="lesson-item active" id="item-1" onclick="loadLesson(1)">
+          <div class="lesson-icon">▶</div>
+          <div class="lesson-info">
+            <div class="lesson-name">Aula 1 — Fundamentos da Educação</div>
+            <div class="lesson-meta">Módulo 1 · Educação</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Module 2 -->
+    <div class="module module-2 open" id="mod-2">
+      <div class="module-header" onclick="toggleModule('mod-2')">
+        <span class="module-dot"></span>
+        <span class="module-label">Módulo 2 — Neurociência</span>
+        <span class="module-chevron">▶</span>
+      </div>
+      <div class="module-lessons">
+        <div class="lesson-item" id="item-2" onclick="loadLesson(2)">
+          <div class="lesson-icon">▶</div>
+          <div class="lesson-info">
+            <div class="lesson-name">Aula 2 — Fundamentos da Neurociência</div>
+            <div class="lesson-meta">Módulo 2 · Neurociência</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content">
+
+    <!-- WELCOME SCREEN -->
+    <div class="welcome-screen" id="welcome-screen">
+      <p class="welcome-eyebrow">✦ Bem-vindo ao Minicurso</p>
+      <h1 class="welcome-heading">Educação &amp; <em>Neurociência</em></h1>
+      <p class="welcome-sub">
+        Explore como os princípios da educação e da neurociência se conectam para transformar a forma como aprendemos. Selecione uma aula no menu ao lado para começar.
+      </p>
+      <div class="welcome-modules">
+        <div class="welcome-module-chip">
+          <span class="chip-dot" style="background:var(--mod1)"></span>
+          Módulo 1 · Educação
+        </div>
+        <div class="welcome-module-chip">
+          <span class="chip-dot" style="background:var(--mod2)"></span>
+          Módulo 2 · Neurociência
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="loadLesson(1)">
+        ▶ Começar agora
+      </button>
+    </div>
+
+    <!-- LESSON SCREEN -->
+    <div id="lesson-screen" class="hidden">
+
+      <div id="lesson-badge"></div>
+      <h1 class="lesson-title-main" id="lesson-title"></h1>
+      <p class="lesson-description" id="lesson-desc"></p>
+
+      <div class="video-container">
+        <iframe id="lesson-video"
+          src=""
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          title="Aula">
+        </iframe>
+      </div>
+
+      <div class="lesson-actions">
+        <button class="btn btn-done" id="btn-done" onclick="markDone()">
+          ✓ Marcar como concluída
+        </button>
+        <button class="btn btn-secondary" id="btn-next" onclick="nextLesson()">
+          Próxima aula →
+        </button>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-label">Módulo</div>
+          <div class="info-card-value" id="info-module"></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Aula</div>
+          <div class="info-card-value" id="info-lesson"></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-label">Status</div>
+          <div class="info-card-value" id="info-status">Não iniciada</div>
+        </div>
+      </div>
+
+      <div class="notes-section">
+        <div class="notes-title">✎ Minhas anotações</div>
+        <textarea class="notes-textarea" id="notes-area" placeholder="Escreva suas anotações sobre esta aula aqui..."></textarea>
+      </div>
+
+      <div class="nav-bottom">
+        <div>
+          <button class="btn btn-secondary" id="btn-prev" onclick="prevLesson()">← Anterior</button>
+        </div>
+        <span class="nav-hint" id="nav-hint"></span>
+        <div>
+          <button class="btn btn-secondary" id="btn-next2" onclick="nextLesson()">Próxima →</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- COMPLETE SCREEN -->
+    <div id="complete-screen" class="hidden">
+      <div class="complete-banner">
+        <div class="complete-icon">🎉</div>
+        <div class="complete-text">
+          <h3>Parabéns! Você concluiu o minicurso.</h3>
+          <p>Você assistiu todas as aulas de Educação &amp; Neurociência.</p>
+        </div>
+      </div>
+      <div class="welcome-screen" style="min-height:auto;">
+        <h2 class="welcome-heading" style="font-size:2rem;">Continue aprendendo!</h2>
+        <p class="welcome-sub">Revise qualquer aula clicando no menu ao lado.</p>
+        <button class="btn btn-primary" onclick="loadLesson(1)" style="margin-top:0">↩ Rever desde o início</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const lessons = {
+  1: {
+    title: "Aula 1 — Fundamentos da Educação",
+    desc: "Explore os conceitos centrais da educação moderna, suas bases teóricas e como aplicá-los na prática para potencializar o aprendizado.",
+    videoId: "DyqK4E2pskc",
+    module: "Módulo 1 · Educação",
+    lessonNum: "Aula 1 de 2",
+    badgeClass: "badge-1",
+    badgeText: "Módulo 1 — Educação",
+    modClass: "module-1"
+  },
+  2: {
+    title: "Aula 2 — Fundamentos da Neurociência",
+    desc: "Descubra como o cérebro aprende, os mecanismos neurológicos por trás da memória e como a neurociência pode transformar práticas educativas.",
+    videoId: "XI7bIVNi93Q",
+    module: "Módulo 2 · Neurociência",
+    lessonNum: "Aula 2 de 2",
+    badgeClass: "badge-2",
+    badgeText: "Módulo 2 — Neurociência",
+    modClass: "module-2"
+  }
+};
+
+let currentLesson = null;
+let done = { 1: false, 2: false };
+let notes = { 1: "", 2: "" };
+
+function toggleModule(id) {
+  const m = document.getElementById(id);
+  m.classList.toggle('open');
+}
+
+function loadLesson(id) {
+  // save notes if switching
+  if (currentLesson) {
+    notes[currentLesson] = document.getElementById('notes-area').value;
+  }
+
+  currentLesson = id;
+  const l = lessons[id];
+
+  // hide all screens
+  document.getElementById('welcome-screen').classList.add('hidden');
+  document.getElementById('complete-screen').classList.add('hidden');
+  document.getElementById('lesson-screen').classList.remove('hidden');
+
+  // set content
+  document.getElementById('lesson-badge').innerHTML =
+    `<div class="module-badge ${l.badgeClass}"><span>●</span>${l.badgeText}</div>`;
+  document.getElementById('lesson-title').textContent = l.title;
+  document.getElementById('lesson-desc').textContent = l.desc;
+  document.getElementById('lesson-video').src =
+    `https://www.youtube.com/embed/${l.videoId}?rel=0&modestbranding=1`;
+  document.getElementById('info-module').textContent = l.module;
+  document.getElementById('info-lesson').textContent = l.lessonNum;
+  document.getElementById('notes-area').value = notes[id] || "";
+
+  // nav
+  document.getElementById('btn-prev').style.visibility = id === 1 ? 'hidden' : 'visible';
+  document.getElementById('btn-next2').style.visibility = id === 2 ? 'hidden' : 'visible';
+  document.getElementById('btn-next').style.visibility = id === 2 ? 'hidden' : 'visible';
+  document.getElementById('nav-hint').textContent = `Aula ${id} de 2`;
+
+  updateDoneUI(id);
+  updateSidebarActive(id);
+  updateProgress();
+}
+
+function updateDoneUI(id) {
+  const statusEl = document.getElementById('info-status');
+  const btnDone = document.getElementById('btn-done');
+  if (done[id]) {
+    statusEl.textContent = '✓ Concluída';
+    statusEl.style.color = '#6dc87a';
+    btnDone.textContent = '✓ Aula concluída';
+    btnDone.classList.add('btn-done');
+  } else {
+    statusEl.textContent = 'Em andamento';
+    statusEl.style.color = '';
+    btnDone.textContent = '✓ Marcar como concluída';
+  }
+}
+
+function markDone() {
+  if (!currentLesson) return;
+  done[currentLesson] = true;
+  updateDoneUI(currentLesson);
+  updateSidebarActive(currentLesson);
+  updateProgress();
+  // auto advance
+  if (currentLesson < 2) {
+    setTimeout(() => loadLesson(currentLesson + 1), 600);
+  } else if (done[1] && done[2]) {
+    setTimeout(showComplete, 600);
+  }
+}
+
+function showComplete() {
+  notes[currentLesson] = document.getElementById('notes-area').value;
+  document.getElementById('lesson-screen').classList.add('hidden');
+  document.getElementById('complete-screen').classList.remove('hidden');
+}
+
+function nextLesson() {
+  if (currentLesson && currentLesson < 2) loadLesson(currentLesson + 1);
+}
+
+function prevLesson() {
+  if (currentLesson && currentLesson > 1) loadLesson(currentLesson - 1);
+}
+
+function updateSidebarActive(id) {
+  document.querySelectorAll('.lesson-item').forEach(el => el.classList.remove('active'));
+  const item = document.getElementById(`item-${id}`);
+  if (item) item.classList.add('active');
+
+  // mark done items
+  [1, 2].forEach(i => {
+    const el = document.getElementById(`item-${i}`);
+    if (!el) return;
+    const icon = el.querySelector('.lesson-icon');
+    if (done[i]) {
+      el.classList.add('done');
+      if (icon) icon.textContent = '✓';
+    } else {
+      el.classList.remove('done');
+      if (icon) icon.textContent = '▶';
+    }
+  });
+}
+
+function updateProgress() {
+  const count = (done[1] ? 1 : 0) + (done[2] ? 1 : 0);
+  const pct = (count / 2) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${count} de 2 aulas`;
+}
+
+// Save notes on textarea change
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('notes-area')?.addEventListener('input', () => {
+    if (currentLesson) notes[currentLesson] = document.getElementById('notes-area').value;
+  });
+});
+</script>
+</body>
+</html>
